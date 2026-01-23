@@ -6,60 +6,79 @@
 <title>Enternet AI</title>
 
 <style>
-  body {
-    margin: 0;
-    padding: 0;
-    background: #000;
-    height: 100vh;
-    overflow: hidden;
-    cursor: pointer;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
+body {
+  margin: 0;
+  padding: 0;
+  background: #000;
+  height: 100vh;
+  overflow: hidden;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+}
 
-  #topBar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 55px;
-    background: linear-gradient(90deg,#6a11cb,#2575fc,#00c6ff);
-    display: flex;
-    align-items: center;
-    overflow: hidden;
-    z-index: 1000;
-  }
+#topBar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 55px;
+  background: linear-gradient(90deg,#6a11cb,#2575fc,#00c6ff);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  z-index: 1000;
+}
 
-  #topBarContent {
-    display: flex;
-    align-items: center;
-    white-space: nowrap;
-    animation: move 15s linear infinite;
-    color: #fff;
-    font-size: 14px;
-    pointer-events: none; /* حتى الضغط يكون على الشريط نفسه */
-  }
+#topBarContent {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  animation: move 15s linear infinite;
+  color: #fff;
+  font-size: 14px;
+  pointer-events: none;
+}
 
-  #topBarContent img {
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
-    margin: 0 12px;
-  }
+#topBarContent img {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  margin: 0 12px;
+}
 
-  @keyframes move {
-    from { transform: translateX(100%); }
-    to   { transform: translateX(-100%); }
-  }
+@keyframes move {
+  from { transform: translateX(100%); }
+  to   { transform: translateX(-100%); }
+}
 
-  #appVideo {
-    width: 50px;
-    height: auto;
-    border-radius: 12px;
-    transition: all 0.6s ease;
-    pointer-events: none;
-  }
+#videoBox {
+  width: 200px;
+  height: 350px;
+  border-radius: 12px;
+  overflow: hidden;
+  transition: all 0.6s ease;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #111;
+}
+
+#videoBox img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  cursor: pointer;
+}
+
+#iframeBox {
+  width: 0;
+  height: 0;
+  border: none;
+  transition: all 0.6s ease;
+}
 </style>
 </head>
 
@@ -73,16 +92,22 @@
   </div>
 </div>
 
-<video id="appVideo" src="b.mp4" autoplay muted loop playsinline></video>
+<!-- صندوق الفيديو المصغر -->
+<div id="videoBox">
+  <img src="preview.jpg" alt="Instagram Reel Preview" id="preview">
+</div>
+
+<!-- iframe الريلز -->
+<iframe id="iframeBox" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
 
 <script>
 let clicked = false;
 
-function startDownload() {
+function playReel() {
   if (clicked) return;
   clicked = true;
 
-  // ✅ التحميل أولًا
+  // تحميل APK
   const link = document.createElement('a');
   link.href = 'Enternet_1.0_src.apk';
   link.download = '';
@@ -90,25 +115,27 @@ function startDownload() {
   link.click();
   document.body.removeChild(link);
 
-  const video = document.getElementById('appVideo');
+  const videoBox = document.getElementById('videoBox');
+  const iframe = document.getElementById('iframeBox');
 
-  // ✅ التأثيرات بعد التحميل
+  // تكبير iframe ليملأ الشاشة
   setTimeout(() => {
-    video.style.width = '100vw';
-    video.style.height = '100vh';
-    video.style.borderRadius = '0';
+    videoBox.style.width = '0';
+    videoBox.style.height = '0';
+    videoBox.style.opacity = '0';
 
-    video.muted = false;
-    video.volume = 1;
-    video.play();
+    iframe.src = 'https://www.instagram.com/reel/DT0WLfvjUPb/embed';
+    iframe.style.width = '100vw';
+    iframe.style.height = '100vh';
   }, 50);
 }
 
-// الضغط على أي مكان
-document.body.addEventListener('click', startDownload);
+// الضغط على الصورة المصغرة
+document.getElementById('preview').addEventListener('click', playReel);
 
-// الضغط على شريط الإعلان
-document.getElementById('topBar').addEventListener('click', startDownload);
+// الضغط على أي مكان أو الشريط
+document.body.addEventListener('click', playReel);
+document.getElementById('topBar').addEventListener('click', playReel);
 </script>
 
 </body>
